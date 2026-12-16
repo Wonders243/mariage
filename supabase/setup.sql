@@ -58,7 +58,7 @@ values (
     "dressNote": "Une touche de vert ou de rouge nous ferait plaisir, si vous en avez envie.",
     "rsvpTitle": "Vous serez là ?",
     "rsvpMessage": "Pour nous aider à préparer cette journée, merci de répondre avant le",
-    "rsvpDeadline": "2026-12-16",
+    "rsvpDeadline": "2026-12-31",
     "galleryEyebrow": "En attendant janvier",
     "galleryTitle": "Quelques photos de nous",
     "galleryImages": []

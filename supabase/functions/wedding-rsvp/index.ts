@@ -151,7 +151,7 @@ async function getDeadline(client: NonNullable<ReturnType<typeof getDatabaseClie
     .maybeSingle();
   if (error) throw error;
   const value = data?.content?.rsvpDeadline;
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "2026-12-16";
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "2026-12-31";
 }
 
 async function getSiteContent(client: NonNullable<ReturnType<typeof getDatabaseClient>>) {
