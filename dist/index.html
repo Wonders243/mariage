@@ -158,7 +158,11 @@
           <h2 id="wishes-title">Quelques petits mots</h2>
           <p>Les messages apparaissent ici après validation.</p>
         </div>
-        <div class="wishes-list" id="guest-messages" aria-live="polite">
+        <div class="carousel-controls wishes-controls" role="group" aria-label="Défilement des petits mots" hidden>
+          <button class="carousel-control" id="wishes-previous" type="button" aria-label="Petits mots précédents"><span aria-hidden="true">‹</span></button>
+          <button class="carousel-control" id="wishes-next" type="button" aria-label="Petits mots suivants"><span aria-hidden="true">›</span></button>
+        </div>
+        <div class="wishes-list" id="guest-messages" role="region" aria-labelledby="wishes-title" aria-live="polite">
           <p class="wishes-empty" id="guest-messages-status" role="status">Les premiers mots doux apparaîtront ici.</p>
         </div>
       </section>
@@ -168,8 +172,9 @@
           <p class="eyebrow" data-content="galleryEyebrow">En attendant janvier</p>
           <h2 id="gallery-title" data-content="galleryTitle">Quelques photos de nous</h2>
         </div>
-        <div class="gallery-controls">
-          <button class="gallery-motion-toggle" id="gallery-motion-toggle" type="button" aria-pressed="false" hidden>Mettre en pause</button>
+        <div class="carousel-controls gallery-controls" role="group" aria-label="Défilement des photos" hidden>
+          <button class="carousel-control" id="gallery-previous" type="button" aria-label="Photos précédentes"><span aria-hidden="true">‹</span></button>
+          <button class="carousel-control" id="gallery-next" type="button" aria-label="Photos suivantes"><span aria-hidden="true">›</span></button>
         </div>
         <div class="gallery-viewport" id="gallery-viewport" role="region" aria-label="Galerie de photos"></div>
       </section>

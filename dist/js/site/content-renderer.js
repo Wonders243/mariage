@@ -1,3 +1,5 @@
+import { initCarouselControls } from './carousel.js';
+
 const textOrEmpty = (value) => typeof value === 'string' ? value.trim() : '';
 
 const safeWebUrl = (value) => {
@@ -94,7 +96,8 @@ const renderEvents = (events) => {
 
 const renderGallery = (photos) => {
   const viewport = document.querySelector('#gallery-viewport');
-  const motionToggle = document.querySelector('#gallery-motion-toggle');
+  const previousButton = document.querySelector('#gallery-previous');
+  const nextButton = document.querySelector('#gallery-next');
   const gallerySection = document.querySelector('.gallery-section');
   const galleryLink = document.querySelector('.nav-gallery');
   if (!viewport) return;
@@ -105,12 +108,11 @@ const renderGallery = (photos) => {
   if (galleryLink) galleryLink.hidden = !hasPhotos;
   if (!Array.isArray(photos)) {
     viewport.replaceChildren();
-    if (motionToggle) motionToggle.hidden = true;
+    initCarouselControls({ viewport, previousButton, nextButton, itemSelector: '.gallery-photo' });
     return;
   }
   const track = document.createElement('div');
   track.className = 'gallery-track';
-  track.style.setProperty('--gallery-duration', `${Math.max(32, validPhotos.length * 9)}s`);
 
   const group = document.createElement('div');
   group.className = 'gallery-track__group';
@@ -126,40 +128,17 @@ const renderGallery = (photos) => {
     figure.append(image);
 
     const caption = textOrEmpty(photo.caption);
-    if (caption) {
-      const figcaption = document.createElement('figcaption');
-      figcaption.textContent = caption;
-      figure.append(figcaption);
-    }
+    const figcaption = document.createElement('figcaption');
+    figcaption.textContent = caption;
+    figure.append(figcaption);
 
     group.append(figure);
   });
 
   track.append(group);
-
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const shouldAnimate = validPhotos.length >= 3 && !reducedMotion;
-  if (shouldAnimate) {
-    track.classList.add('gallery-track--animated');
-    const duplicate = group.cloneNode(true);
-    duplicate.setAttribute('aria-hidden', 'true');
-    duplicate.querySelectorAll('img').forEach((image) => { image.alt = ''; });
-    track.append(duplicate);
-  }
-
-  viewport.classList.remove('is-paused');
   viewport.replaceChildren(track);
-
-  if (motionToggle) {
-    motionToggle.hidden = !shouldAnimate;
-    motionToggle.textContent = 'Mettre en pause';
-    motionToggle.setAttribute('aria-pressed', 'false');
-    motionToggle.onclick = () => {
-      const paused = viewport.classList.toggle('is-paused');
-      motionToggle.textContent = paused ? 'Reprendre' : 'Mettre en pause';
-      motionToggle.setAttribute('aria-pressed', String(paused));
-    };
-  }
+  viewport.scrollLeft = 0;
+  initCarouselControls({ viewport, previousButton, nextButton, itemSelector: '.gallery-photo' });
 };
 
 export function renderSiteContent(content) {

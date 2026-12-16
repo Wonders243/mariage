@@ -1,5 +1,6 @@
 import { connectSupabase, isSupabaseConfigured } from "../shared/supabase-client.js";
 import { normalizeInvitationCode } from "../shared/invitation-code.js";
+import { initCarouselControls } from "./carousel.js";
 
 const lookupForm = document.querySelector("#rsvp-lookup-form");
 const codeInput = document.querySelector("#rsvp-code");
@@ -19,49 +20,14 @@ const publicMessages = document.querySelector("#guest-messages");
 
 let supabase;
 let activeCode = "";
-let wishesLayoutFrame = 0;
 
-const syncPublicMessagesLayout = () => {
-  if (!publicMessages) return;
-  const track = publicMessages.querySelector(".wishes-track");
-  const group = track?.querySelector(".wishes-group");
-  if (!track || !group) return;
-
-  track.querySelector(".wishes-group--duplicate")?.remove();
-  publicMessages.classList.remove("is-ticker", "is-static-overflow");
-  publicMessages.removeAttribute("tabindex");
-  publicMessages.removeAttribute("aria-label");
-  track.style.removeProperty("--wishes-duration");
-
-  const overflows = group.getBoundingClientRect().width > publicMessages.clientWidth + 1;
-  if (!overflows) return;
-
-  publicMessages.tabIndex = 0;
-  publicMessages.setAttribute("aria-label", "Faire défiler les petits mots");
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    publicMessages.classList.add("is-static-overflow");
-    return;
-  }
-
-  const duplicate = group.cloneNode(true);
-  duplicate.classList.add("wishes-group--duplicate");
-  duplicate.setAttribute("aria-hidden", "true");
-  track.append(duplicate);
-  track.style.setProperty("--wishes-duration", `${Math.max(24, group.getBoundingClientRect().width / 34)}s`);
-  publicMessages.classList.add("is-ticker");
-};
-
-const schedulePublicMessagesLayout = () => {
-  if (wishesLayoutFrame) cancelAnimationFrame(wishesLayoutFrame);
-  wishesLayoutFrame = requestAnimationFrame(() => {
-    wishesLayoutFrame = 0;
-    syncPublicMessagesLayout();
+const syncMessageScrollFocus = () => {
+  publicMessages?.querySelectorAll(".wish-note p").forEach((message) => {
+    message.tabIndex = message.scrollHeight > message.clientHeight + 1 ? 0 : -1;
   });
 };
 
-window.addEventListener("resize", schedulePublicMessagesLayout, { passive: true });
-window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", schedulePublicMessagesLayout);
+window.addEventListener("resize", syncMessageScrollFocus, { passive: true });
 
 const setStatus = (element, message, isError = false) => {
   if (!element) return;
@@ -170,13 +136,15 @@ const callRsvp = async (body) => {
 const renderPublicMessages = (messages) => {
   if (!publicMessages) return;
   publicMessages.replaceChildren();
-  publicMessages.classList.remove("is-ticker", "is-static-overflow");
+  const previousButton = document.querySelector("#wishes-previous");
+  const nextButton = document.querySelector("#wishes-next");
 
   if (!messages.length) {
     const empty = document.createElement("p");
     empty.className = "wishes-empty";
     empty.textContent = "Les premiers mots doux apparaîtront ici.";
     publicMessages.append(empty);
+    initCarouselControls({ viewport: publicMessages, previousButton, nextButton, itemSelector: ".wish-note" });
     return;
   }
 
@@ -207,7 +175,9 @@ const renderPublicMessages = (messages) => {
 
   track.append(group);
   publicMessages.append(track);
-  schedulePublicMessagesLayout();
+  publicMessages.scrollLeft = 0;
+  requestAnimationFrame(syncMessageScrollFocus);
+  initCarouselControls({ viewport: publicMessages, previousButton, nextButton, itemSelector: ".wish-note" });
 };
 
 const showInvitation = (data) => {
